@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Controle por Voz - Smart City</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: white;
+    text-align: center;
+    padding-top: 60px;
+}
+
+.container {
+    width: 350px;
+    margin: auto;
+}
+
+button {
+    padding: 12px 20px;
+    margin: 8px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.voice {
+    background: #ff4b2b;
+    color: white;
+}
+
+.botoes button {
+    background: #00c6ff;
+    color: white;
+    width: 100%;
+}
+
+.ativo {
+    background: #00ff88 !important;
+    color: black;
+}
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ASSISTENTE SOLAR</h1>
+
+    <button id="voiceBtn" class="voice">🎙 Falar</button>
+
+    <div class="botoes">
+        <button id="luz">💡 LAMP 1 OFF</button>
+        <button id="irrigacao">💡 LAMP 2 OFF</button>
+        <button id="semaforo">💡 LAMP 3 OFF</button>
+        <button id="modo">⚙️ Modo: Manual</button>
+    </div>
+
+    <p id="resultado">Comando aparecerá aqui...</p>
+</div>
+
+<script>
+     InitWebSocket()
+     function InitWebSocket(){}
+      Socket = new WebSocket('ws://'+window.location.hostname+':81/'); 
+
+
+const voiceBtn = document.getElementById("voiceBtn");
+const resultado = document.getElementById("resultado");
+
+const luzBtn = document.getElementById("luz");
+const irrigacaoBtn = document.getElementById("irrigacao");
+const semaforoBtn = document.getElementById("semaforo");
+const modoBtn = document.getElementById("modo");
+
+let modoAutomatico = false;
+
+function toggleBotao(botao, nome) {
+    botao.classList.toggle("ativo");
+
+    if (botao.classList.contains("ativo")) {
+        botao.textContent = nome + " ON";
+    } else {
+        botao.textContent = nome + " OFF";
+    }
+}
+
+luzBtn.onclick = () => toggleBotao(luzBtn, "💡 LAMP 1");
+irrigacaoBtn.onclick = () => toggleBotao(irrigacaoBtn, "💡 LAMP 2");
+semaforoBtn.onclick = () => toggleBotao(semaforoBtn, "💡 LAMP 3");
+
+modoBtn.onclick = () => {
+    modoAutomatico = !modoAutomatico;
+    modoBtn.textContent = modoAutomatico ? 
+        "⚙️ Modo: Automático" : 
+        "⚙️ Modo: Manual";
+};
+
+// 🎤 Reconhecimento de Voz
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+recognition.lang = "pt-PT";
+
+voiceBtn.addEventListener("click", () => {
+    recognition.start();
+});
+
+recognition.onresult = (event) => {
+    const texto = event.results[0][0].transcript.toLowerCase();
+    resultado.textContent = texto;
+
+    if (texto.includes("ligar luz")) toggleBotao(luzBtn, "💡 LAMP 1");
+    if (texto.includes("ligar irrigação")) toggleBotao(irrigacaoBtn, "💡 LAMP 2");
+    if (texto.includes("ligar semáforo")) toggleBotao(semaforoBtn, "💡 LAMP 3");
+
+    if (texto.includes("modo automático")) {
+        modoAutomatico = true;
+        modoBtn.textContent = "⚙️ Modo: Automático";
+    }
+
+    if (texto.includes("modo manual")) {
+        modoAutomatico = false;
+        modoBtn.textContent = "⚙️ Modo: Manual";
+    }
+};
+
+</script>
+</body>
+</html>
